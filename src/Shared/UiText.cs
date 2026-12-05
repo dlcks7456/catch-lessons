@@ -42,7 +42,7 @@ public static class UiText
         ["첫 시작에 모델을 내려받아 PC에 보관합니다. 음성 인식과 언어 감지에는 API 키나 사용 요금이 없습니다."]="The model is downloaded once and stored on this computer. Local recognition requires no API key.",
         ["GPU 가속을 사용할 수 없으면 CPU로 실행합니다. 느리면 가벼운 모델을 선택하세요."]="If GPU acceleration is unavailable, the app uses the CPU. Choose a smaller model if needed.",
         ["OpenAI API 키"]="OpenAI API key",["선택한 음성은 OpenAI로 전송되며 API 비용이 발생합니다. 키는 현재 Windows 사용자 계정으로 암호화합니다."]="Audio is sent to OpenAI and API charges apply. The key is protected by your OS account.",
-        ["Codex 실행 경로"]="Codex executable",["Claude 실행 경로"]="Claude executable",["클릭하여 실행 파일 선택"]="Click to select an executable",
+        ["Codex 실행 경로"]="Codex executable",["Claude 실행 경로"]="Claude executable",["실행 파일 선택"]="Choose executable",
         ["번역 방식·말투·용어 규칙을 설정하세요. 시작 시 세션 지침으로 고정되며 다음 녹음부터 변경값을 적용합니다."]="Set translation style, tone, and terminology. Changes apply to the next recording.",
         ["중지 후 후속 작업"]="Post-recording workflow",["요약 완료 후 같은 Agent가 실행합니다. 설치된 Skill·MCP를 사용하며 기존 권한·승인 정책을 따릅니다. 비워두면 실행하지 않습니다."]="After the summary, the same agent can run this instruction using configured skills and MCP tools. Leave blank to skip.",
         ["원문 언어"]="Source language",["번역 언어"]="Translation language",["자동 감지는 음성 구간마다 언어를 판단합니다. 알고 있는 언어를 고정하면 오인식을 줄일 수 있습니다."]="Detect language automatically or select a known source language.",
@@ -92,24 +92,250 @@ public static class UiText
         ["요약 카테고리가 없음으로 선택되어 있습니다."]="No summary category is selected.",["인식된 원문이 없어 요약을 만들지 않았습니다."]="No transcript was recognized, so no summary was created.",["Agent 응답 확인 실패"]="Agent connection check failed",["Agent 세션을 확인하지 못했습니다."]="Could not confirm the agent session.",["번역 결과가 비어 있거나 중복되었습니다."]="The translation was empty or duplicated.",["번역 문장 일부가 누락되었습니다."]="Some translated captions are missing.",["Agent가 빈 요약을 반환했습니다."]="The agent returned an empty summary.",
         ["다운로드한 모델의 SHA-256을 검증하고 있습니다…"]="Verifying the downloaded model…",["전체 내용 통합 · 요약 파일 작성 중…"]="Combining notes and writing the summary…",["요약 생성 완료 · 파일 저장 중…"]="Summary generated · saving file…",["마지막 음성 구간의 전사 완료를 확인하지 못했습니다."]="The final audio segment could not be confirmed.",["일부 번역이 미완료입니다. 원문은 저장했습니다."]="Some translations are incomplete. The source was saved.",["말소리 구간 검출"]="Voice activity detection",
     };
-    public static string T(string text)=>Language=="ko"?text:English.TryGetValue(text,out var value)?value:text;
+    private static readonly Dictionary<string,string> Korean = new(StringComparer.Ordinal)
+    {
+        ["Agent"]="에이전트",
+        ["Effort"]="추론 강도",
+        ["Light (low)"]="가볍게",
+        ["low"]="낮음",
+        ["medium"]="보통",
+        ["high"]="높음",
+        ["xhigh"]="매우 높음",
+        ["minimal"]="최소",
+        ["none"]="사용 안 함",
+        ["max"]="최대",
+        ["ultra"]="울트라",
+        ["Custom Instruction"]="맞춤 번역 지침",
+        ["Custom Instruction (선택)"]="맞춤 번역 지침 (선택)",
+        ["Custom Instruction은 8,000자 이내로 입력하세요."]="맞춤 번역 지침은 8,000자까지 입력할 수 있습니다.",
+        ["OpenAI API Key"]="OpenAI API 키",
+        ["공통 API Key 관리"]="공용 API 키 관리",
+        ["공통 OpenAI API Key"]="공용 OpenAI API 키",
+        ["OpenAI API Key (운영체제 보안 저장소)"]="OpenAI API 키 (운영체제에 안전하게 저장)",
+        ["API Key를 입력하세요."]="API 키를 입력하세요.",
+        ["번역 Provider"]="번역 서비스",
+        ["요약 Provider"]="요약 서비스",
+        ["선택한 Agent"]="선택한 에이전트",
+        ["Agent 설정"]="에이전트 설정",
+        ["Agent 세션 ID"]="에이전트 세션 ID",
+        ["Agent를 선택하면 연결을 확인합니다."]="에이전트를 선택하면 연결을 확인합니다.",
+        ["Agent 연결 다시 확인"]="에이전트 연결 다시 확인",
+        ["Agent 연결 확인"]="에이전트 연결 확인",
+        ["Agent 실제 응답 확인 중…"]="에이전트 응답 확인 중…",
+        ["실제 Agent 응답 확인 중…"]="에이전트 응답을 기다리는 중…",
+        ["Agent 연결 확인 중…"]="에이전트 연결 확인 중…",
+        ["Agent 연결 실패"]="에이전트에 연결하지 못했습니다",
+        ["Agent 응답 확인 실패"]="에이전트 응답을 확인하지 못했습니다",
+        ["Agent 연결을 확인하세요."]="에이전트 연결을 확인하세요.",
+        ["Agent 세션을 확인하지 못했습니다."]="에이전트 세션을 확인하지 못했습니다.",
+        ["Agent 세션을 열지 못했습니다: "]="에이전트 세션을 열지 못했습니다: ",
+        ["설정에서 해당 Agent의 CLI 경로와 로그인을 확인하세요."]="연결 설정에서 실행 파일 경로를 확인하고 CLI에 로그인하세요.",
+        ["Codex 실행 경로"]="Codex 실행 파일 경로",
+        ["Claude 실행 경로"]="Claude 실행 파일 경로",
+        ["Fast 모드"]="빠른 모드",
+        ["Fast 모드 · 사용량 증가 (기본 꺼짐)"]="빠른 모드 · 사용량 증가 (기본값: 끔)",
+        ["Effort · 낮을수록 속도 우선"]="추론 강도 · 낮을수록 빠름",
+        ["모델과 effort를 선택하세요."]="모델과 추론 강도를 선택하세요.",
+        ["언어와 입력을 맞추고, 자막에 집중하세요."]="연결, 언어, 녹음, 화면을 설정합니다.",
+        ["녹음마다 새로운 대화를 만들고, 그 안에서 번역과 요약을 이어갑니다. 선택하면 실제 응답으로 연결을 확인합니다."]="녹음마다 새 대화를 열고, 같은 대화에서 번역과 요약을 이어갑니다. 에이전트를 선택하면 응답을 받아 연결을 확인합니다.",
+        ["Agent 번역은 현재 동작을 유지합니다. OpenAI API는 최근 맥락을 포함해 번역을 스트리밍합니다. API Key는 오른쪽 키 버튼에서 관리합니다."]="에이전트 번역은 아래에서 선택한 에이전트를 사용합니다. OpenAI API는 최근 대화 맥락을 반영해 번역을 실시간으로 표시합니다. 열쇠 아이콘에서 API 키를 관리하세요.",
+        ["Agent 번역은 선택한 Agent를 사용합니다. API Key는 오른쪽 열쇠 버튼으로 공통 관리합니다."]="에이전트 번역은 아래에서 선택한 에이전트를 사용합니다. 열쇠 아이콘에서 공용 API 키를 관리하세요.",
+        ["Agent 번역은 현재 동작을 유지합니다. OpenAI API는 최근 맥락을 포함한 번역을 스트리밍합니다. Agent 요약·후속 작업은 위 Agent를 사용합니다."]="OpenAI API는 최근 대화 맥락을 반영해 번역을 실시간으로 표시합니다. 에이전트 요약과 후속 작업은 위에서 선택한 에이전트를 사용합니다.",
+        ["API Key는 음성 인식·번역·요약에서 공유합니다. 오른쪽 키 버튼에서 관리하세요."]="음성 인식, 번역, 요약은 같은 API 키를 사용합니다. 열쇠 아이콘에서 키를 관리하세요.",
+        ["음성 인식·번역·요약에서 같은 키를 사용합니다. API 사용 요금은 별도입니다."]="음성 인식, 번역, 요약은 같은 API 키를 사용합니다. OpenAI API 사용량에 따라 요금이 부과됩니다.",
+        ["저장된 API Key를 읽지 못했습니다. 새 키를 입력하고 저장하세요."]="저장한 API 키를 불러오지 못했습니다. 새 키를 입력하고 저장하세요.",
+        ["음성 인식·번역·요약은 같은 보안 저장 API Key를 사용합니다."]="음성 인식, 번역, 요약은 운영체제에 안전하게 저장한 API 키를 함께 사용합니다.",
+        ["API 요약은 연결 탭과 같은 키를 사용합니다. 후속 작업은 선택한 Agent가 실행합니다."]="OpenAI API 요약은 연결 탭에서 설정한 키를 사용합니다. 후속 작업은 선택한 에이전트가 실행합니다.",
+        ["API 요약은 연결 탭의 공통 API Key를 사용합니다. 후속 작업은 선택한 Agent가 실행합니다."]="API 요약은 연결 탭의 공용 API 키를 사용합니다. 후속 작업은 선택한 에이전트가 실행합니다.",
+        ["음성 인식·번역·요약이 같은 키를 사용합니다. 선택한 API 기능에 필요한 음성 또는 원문·맥락을 OpenAI로 전송하며 사용 요금이 발생합니다."]="음성 인식, 번역, 요약은 같은 API 키를 사용합니다. 각 기능에 필요한 음성이나 원문과 맥락을 OpenAI로 보내며, 사용량에 따라 요금이 부과됩니다.",
+        ["선택한 음성은 OpenAI로 전송되며 API 비용이 발생합니다. 키는 현재 Windows 사용자 계정으로 암호화합니다."]="녹음한 음성을 OpenAI로 보내며, API 사용량에 따라 요금이 부과됩니다. API 키는 Windows 사용자 계정으로 암호화합니다.",
+        ["번역: 최근 8개 구간 · 요약: 전체 확정 원문"]="번역에 최근 8개 구간, 요약에 확정된 원문 전체를 사용합니다.",
+        ["첫 시작에 모델을 내려받아 PC에 보관합니다. 음성 인식과 언어 감지에는 API 키나 사용 요금이 없습니다."]="처음 사용할 때 모델을 내려받아 이 컴퓨터에 저장합니다. 음성 인식과 언어 감지에 API 키나 사용 요금이 필요하지 않습니다.",
+        ["GPU 가속을 사용할 수 없으면 CPU로 실행합니다. 느리면 가벼운 모델을 선택하세요."]="GPU를 사용할 수 없으면 CPU로 음성을 인식합니다. 인식이 느리면 더 가벼운 모델을 선택하세요.",
+        ["CPU만 사용 (GPU 문제 발생 시)"]="CPU만 사용 (GPU에 문제가 있을 때)",
+        ["가속과 품질"]="음성 인식 속도와 품질",
+        ["번역 방식·말투·용어 규칙을 설정합니다. 다음 녹음부터 적용합니다."]="번역 말투와 용어 표기 규칙을 입력하세요. 다음 녹음부터 적용합니다.",
+        ["번역 방식·말투·용어 규칙을 설정하세요. 시작 시 세션 지침으로 고정되며 다음 녹음부터 변경값을 적용합니다."]="번역 방식, 말투, 용어 표기 규칙을 입력하세요. 변경한 지침은 다음 녹음부터 적용합니다.",
+        ["요약 완료 후 같은 Agent가 실행합니다. Skill·MCP와 Agent 권한 정책을 따릅니다. 비우면 실행하지 않습니다."]="요약을 마치면 같은 에이전트가 스킬과 MCP 도구를 사용해 요청을 실행합니다. 에이전트의 권한 설정을 따르며, 입력란을 비워 두면 실행하지 않습니다.",
+        ["요약 완료 후 같은 Agent가 실행합니다. 설치된 Skill·MCP를 사용하며 기존 권한·승인 정책을 따릅니다. 비워두면 실행하지 않습니다."]="요약을 마치면 같은 에이전트가 설치된 스킬과 MCP 도구로 요청을 실행합니다. 기존 권한과 승인 설정을 따르며, 입력란을 비워 두면 실행하지 않습니다.",
+        ["중지 후 후속 작업"]="녹음 후 후속 작업",
+        ["중지 후 후속 작업 (Skill·MCP, 기존 Agent 승인 정책 적용)"]="녹음 후 후속 작업 (스킬·MCP, 기존 승인 설정 적용)",
+        ["자동 감지는 음성 구간마다 언어를 판단합니다. 알고 있는 언어를 고정하면 오인식을 줄일 수 있습니다."]="자동 감지는 음성 구간마다 언어를 확인합니다. 어떤 언어인지 알고 있다면 직접 선택해 인식 오류를 줄일 수 있습니다.",
+        ["실시간 번역에 적용합니다. 요약 언어는 요약 탭에서 별도로 지정합니다. 언어 목록에서 글자를 입력해 해당 항목으로 이동할 수 있습니다."]="실시간 번역에 사용하는 언어입니다. 요약 언어는 요약 탭에서 따로 선택하세요. 언어 목록에서 글자를 입력하면 해당 항목으로 이동합니다.",
+        ["전문용어와 고유명사"]="전문 용어와 고유 명사",
+        ["전문용어 (한 줄에 하나)"]="전문 용어 (한 줄에 하나)",
+        ["한 줄에 하나씩 입력하세요. 실제 음성에 나오는 용어를 넣으면 인식에 도움이 됩니다."]="녹음에 나오는 용어를 한 줄에 하나씩 입력하면 인식에 도움이 됩니다.",
+        ["선택한 장치에서 재생되는 소리를 듣습니다. 마이크는 사용하지 않습니다."]="선택한 장치에서 재생되는 소리를 자막으로 옮깁니다. 마이크는 사용하지 않습니다.",
+        ["오디오 입력 확인 (4초, 전송 없음)"]="오디오 입력 확인 (4초, 이 컴퓨터에서만)",
+        ["오디오가 정상적으로 들어오고 있습니다."]="소리가 들어옵니다.",
+        ["소리가 감지되지 않았습니다. 재생 장치를 확인하세요."]="소리가 들어오지 않습니다. 선택한 장치에서 소리가 재생되는지 확인하세요.",
+        ["문맥 대기"]="자막 확정 속도",
+        ["문맥을 더 기다리면 자연스러워질 수 있지만 표시도 늦어집니다."]="문맥을 우선하면 자막이 더 자연스러울 수 있지만 표시가 늦어집니다.",
+        ["말하는 중 원문 미리보기"]="말하는 동안 원문 미리보기",
+        ["원문 스트리밍 미리보기"]="실시간 원문 미리보기",
+        ["약 2초부터 원문을 주기적으로 갱신합니다. 확정 전 문장은 바뀔 수 있습니다. PC가 느리면 이 기능을 끌 수 있습니다."]="말을 시작하고 약 2초 뒤부터 원문을 갱신합니다. 확정 전에는 자막이 바뀔 수 있습니다. 컴퓨터가 느리면 이 기능을 끄세요.",
+        ["로컬 Whisper는 약 2초부터 원문을 갱신합니다. OpenAI API는 수신한 실시간 원문을 바로 표시합니다. 확정 전 문장은 바뀔 수 있습니다."]="로컬 Whisper는 말을 시작하고 약 2초 뒤부터 원문을 갱신합니다. OpenAI API는 원문을 받는 즉시 표시합니다. 확정 전에는 자막이 바뀔 수 있습니다.",
+        ["원문 미리보기 · 인식 중 수정될 수 있습니다"]="원문 미리보기 · 확정 전에는 바뀔 수 있습니다",
+        ["번역 미리보기 · 확정 전이라 바뀔 수 있습니다"]="번역 미리보기 · 확정 전에는 바뀔 수 있습니다",
+        ["API 번역은 발화 중 원문이 충분히 바뀌면 최소 2초 간격으로 임시 번역을 요청합니다. 추가 API 요금이 발생하며, 끄면 확정 번역만 요청합니다."]="말하는 동안 원문이 충분히 바뀌면 2초 이상 간격을 두고 미리보기 번역을 요청합니다. 추가 API 요금이 부과되며, 이 기능을 끄면 확정된 원문만 번역합니다.",
+        ["지정한 저장 폴더를 탐색기로 열기"]="자막 저장 폴더 열기",
+        ["원음도 WAV 파일로 저장"]="녹음한 음성도 WAV로 저장",
+        ["원음 WAV 저장"]="녹음한 음성을 WAV로 저장",
+        ["원문과 번역은 TXT/SRT로 저장합니다. 녹취 모드는 원문만 저장하며, 요약은 선택한 MD/TXT 형식으로 만듭니다."]="원문과 번역은 TXT와 SRT로 저장합니다. 녹취 모드에서는 원문만 저장합니다. 요약은 선택한 형식(Markdown 또는 TXT)으로 저장합니다.",
+        ["중지 후 요약 실행"]="녹음을 마치면 요약",
+        ["요약 완료 후 저장 폴더 열기"]="요약을 마치면 저장 폴더 열기",
+        ["요약 완료 후 폴더 열기"]="요약을 마치면 폴더 열기",
+        ["실시간 번역 언어와 별도로 적용합니다. 녹취 모드에서도 사용할 수 있습니다."]="실시간 번역과 별도로 지정하는 언어입니다. 녹취 모드에서도 요약할 때 이 언어를 사용합니다.",
+        ["이름과 프롬프트를 편집하면 자동 저장됩니다. 삭제해도 기존 요약 파일은 지우지 않습니다."]="이름과 프롬프트를 바꾸면 자동으로 저장합니다. 카테고리를 삭제해도 기존 요약 파일은 남습니다.",
+        ["원하는 구성과 강조할 내용을 작성하세요. 파일명은 Codex가 내용에 맞춰 작성한 제목을 사용합니다."]="요약 구성과 강조할 내용을 입력하세요. 앱은 요약 제목을 파일 이름으로 사용합니다.",
+        ["중지 후 노트 정리 방식"]="녹음 후 요약 방식",
+        ["교육/강의 요약 정리"]="교육·강의",
+        ["회의/업무 정리"]="회의·업무",
+        ["인터뷰/대담 정리"]="인터뷰·대담",
+        ["기술 튜토리얼 정리"]="기술 튜토리얼",
+        ["일반 콘텐츠 요약"]="일반 콘텐츠",
+        ["선택 카테고리 삭제"]="선택 항목 삭제",
+        ["카테고리 이름(1~60자)과 프롬프트(1~12,000자)를 확인하세요."]="카테고리 이름은 1~60자, 프롬프트는 1~12,000자로 입력하세요.",
+        ["카테고리 이름이 중복되지 않게 입력하세요."]="이미 같은 이름의 카테고리가 있습니다. 다른 이름을 입력하세요.",
+        ["용어는 최대 50개, 각 100자 이하로 입력하세요. < > 문자는 제외해 주세요."]="용어는 최대 50개까지, 하나에 100자 이내로 입력하세요. <와 >는 사용할 수 없습니다.",
+        ["시스템 설정을 따르거나 밝은 화면과 어두운 화면을 선택하세요."]="시스템 테마를 따르거나 밝은 테마와 어두운 테마 중 하나를 선택하세요.",
+        ["밝은 화면"]="밝은 테마",
+        ["어두운 화면"]="어두운 테마",
+        ["마우스를 벗어나면 조작부가 숨겨집니다. 아이콘 위에 마우스를 올리면 기능 설명이 표시됩니다."]="마우스 포인터가 창 밖으로 나가면 조작 버튼을 숨깁니다. 아이콘 위에 포인터를 올리면 기능 설명을 볼 수 있습니다.",
+        ["끌어서 창 이동"]="끌어서 창 옮기기",
+        ["다른 앱을 사용하거나 트레이에 숨겨도 동작합니다. Ctrl, Alt 또는 Win 조합을 입력하세요. Backspace/Delete로 해제합니다. 다른 앱과 충돌한 키는 실행되지 않습니다."]="다른 앱을 사용하거나 창을 트레이에 숨겨도 단축키를 쓸 수 있습니다. Ctrl, Alt, Win 중 하나 이상을 조합하세요. Backspace나 Delete로 지웁니다. 다른 앱에서 이미 쓰는 조합은 사용할 수 없습니다.",
+        ["클릭 후 키 조합 입력 · Backspace로 해제"]="칸을 클릭하고 키 조합을 누르세요. Backspace로 지웁니다.",
+        ["클릭 후 키 조합 입력 · Backspace/Delete로 해제 · 앱 포커스 필요"]="칸을 클릭하고 키 조합을 누르세요. Backspace나 Delete로 지웁니다. 단축키는 앱이 활성화된 상태에서 동작합니다.",
+        ["화면·키"]="화면·단축키",
+        ["Ctrl, Alt 또는 Win 조합이 필요합니다."]="Ctrl, Alt, Win 중 하나 이상을 조합하세요.",
+        ["백그라운드로 숨기기"]="트레이로 숨기기",
+        ["번역 또는 원문만 녹취"]="번역 모드 또는 원문 녹취 모드",
+        ["원문 언어: 자동 감지 또는 특정 언어"]="원문 언어 자동 감지 또는 직접 선택",
+        ["언어 판단 불가"]="언어를 확인하지 못했습니다",
+        ["창 투명도 (오른쪽일수록 선명하게)"]="창 투명도 · 오른쪽으로 옮기면 배경이 덜 비칩니다",
+        ["저장 및 요약 처리 중"]="저장 및 요약 중",
+        ["음성 인식 및 새 Agent 세션 준비 중…"]="음성 인식과 새 에이전트 세션 준비 중…",
+        ["선택한 음성 엔진과 새 Agent 세션을 준비합니다."]="선택한 음성 인식 엔진을 준비하고 새 에이전트 세션을 엽니다.",
+        ["새 Agent 세션을 여는 중…"]="새 에이전트 세션을 여는 중…",
+        ["시스템 오디오를 듣고 있습니다"]="시스템 오디오 녹음 중",
+        ["녹음이 일시정지되었습니다"]="녹음을 일시정지했습니다",
+        ["음성 인식 준비가 완료되지 않았습니다"]="음성 인식을 시작하지 못했습니다",
+        ["로컬 음성 모델을 메모리에 올리고 있습니다…"]="로컬 음성 모델을 불러오는 중…",
+        ["GPU 초기화 실패 · CPU로 다시 준비하고 있습니다…"]="GPU를 사용할 수 없어 CPU로 다시 준비 중…",
+        ["GPU 음성 엔진 예열 중… 준비가 끝나면 녹음이 시작됩니다."]="GPU에서 음성 인식을 준비 중입니다. 준비를 마치면 녹음을 시작합니다.",
+        ["다운로드한 모델의 SHA-256을 검증하고 있습니다…"]="다운로드한 모델이 온전한지 확인 중…",
+        ["광둥어 고정 인식에는 균형 또는 품질 우선 모델을 선택하세요."]="원문 언어를 광둥어로 지정하려면 균형 또는 품질 우선 모델을 선택하세요.",
+        ["로컬 전사가 재생 속도를 따라가지 못합니다. 더 가벼운 모델을 선택하세요."]="로컬 음성 인식이 재생 속도를 따라가지 못합니다. 더 가벼운 모델을 선택하세요.",
+        ["로컬 전사가 재생 속도를 따라가지 못합니다. 더 가벼운 모델을 선택하세요. 마지막 구간은 처리되지 않았습니다."]="로컬 음성 인식이 늦어져 마지막 구간을 처리하지 못했습니다. 더 가벼운 모델을 선택하세요.",
+        ["마지막 음성 구간의 전사 완료를 확인하지 못했습니다."]="마지막 음성 구간을 자막으로 옮겼는지 확인하지 못했습니다.",
+        ["일부 번역이 미완료입니다. 원문은 저장했습니다."]="일부 구간을 번역하지 못했습니다. 원문은 저장했습니다.",
+        ["오디오 대기열이 가득 차 일시정지하지 못했습니다."]="처리할 오디오가 밀려 일시정지하지 못했습니다.",
+        ["전사 대기열이 가득 찼습니다. 원본 인식 결과는 저장했습니다."]="음성 인식이 밀려 녹음을 중단했습니다. 지금까지 인식한 원문은 저장했습니다.",
+        ["오디오 처리가 밀렸습니다. 마지막 구간이 누락될 수 있어 중단합니다."]="오디오 처리가 밀려 녹음을 중단합니다. 마지막 구간은 빠질 수 있습니다.",
+        ["번역 대기열이 가득 찼습니다. 원문은 저장했습니다."]="번역이 밀려 녹음을 중단했습니다. 원문은 저장했습니다.",
+        ["OpenAI 전사 실패"]="OpenAI에서 음성을 인식하지 못했습니다.",
+        ["전사 구간 불일치"]="OpenAI에 보낸 음성 구간을 확인하지 못했습니다.",
+        ["전사 결과 불일치"]="OpenAI 음성 인식 결과와 녹음 구간이 맞지 않습니다.",
+        ["응답 크기 초과"]="OpenAI의 음성 인식 응답이 너무 큽니다.",
+        ["로컬 전사 실패"]="로컬 음성 인식을 마치지 못했습니다.",
+        ["오디오 장치 연결이 끊겼거나 캡처 버퍼가 넘쳤습니다."]="오디오 장치 연결이 끊겼거나 오디오 처리가 밀렸습니다. 출력 장치를 확인하세요.",
+        ["모델 무결성 확인에 실패했습니다. 다시 시작하면 재다운로드합니다."]="다운로드한 모델을 확인하지 못했습니다. 다시 시작하면 모델을 다시 받습니다.",
+        ["말소리 구간 검출"]="말소리 구간 감지",
+        ["중지됨 · 원문과 번역 파일을 저장했습니다"]="녹음을 마치고 자막 파일을 저장했습니다",
+        ["마무리 중 오류가 발생했습니다"]="녹음을 마무리하지 못했습니다",
+        ["원문과 선택한 기록을 저장했습니다. 요약은 실행하지 않았습니다."]="원문과 저장 옵션에서 선택한 기록을 저장했습니다. 요약은 실행하지 않았습니다.",
+        ["요약 저장 완료 · 새 세션 시작 대기 · "]="요약을 저장했습니다 · 새 녹음 대기 · ",
+        ["요약 저장 완료 · 녹음 계속 중 · "]="요약을 저장했습니다 · 녹음 중 · ",
+        ["요약 응답 시간이 초과되었습니다"]="시간이 오래 걸려 요약을 중단했습니다",
+        ["요약이 취소되었습니다"]="요약을 취소했습니다",
+        ["요약 취소 · 원문과 번역은 저장되어 있습니다"]="요약을 취소했습니다. 자막은 저장했습니다.",
+        ["요약 다시"]="다시 요약",
+        ["Codex 요약 시간 초과 · ‘요약 다시’로 재시도하세요"]="시간이 오래 걸려 요약을 중단했습니다. ‘다시 요약’을 눌러 다시 시도하세요.",
+        ["요약 카테고리가 없음으로 선택되어 있습니다."]="요약하려면 카테고리를 선택하세요.",
+        ["인식된 원문이 없어 요약을 만들지 않았습니다."]="음성 인식 결과가 없어 요약을 만들지 않았습니다.",
+        ["번역 결과가 비어 있거나 중복되었습니다."]="번역 결과가 비었거나 중복된 구간이 있습니다.",
+        ["Agent가 빈 요약을 반환했습니다."]="에이전트가 요약 내용을 보내지 않았습니다.",
+        ["저장된 Agent 세션 ID가 올바르지 않습니다."]="저장한 에이전트 세션 ID를 확인할 수 없습니다.",
+        ["후속 작업에 사용할 Agent 세션이 없습니다."]="후속 작업을 실행할 에이전트 대화가 없습니다.",
+        ["Agent 실행 실패"]="에이전트를 실행하지 못했습니다.",
+        ["Codex가 다른 세션을 반환했습니다. 자동으로 이어가지 않습니다."]="Codex가 다른 대화로 응답해 작업을 이어가지 않았습니다.",
+        ["Claude가 다른 세션을 반환했습니다."]="Claude가 다른 대화로 응답해 작업을 이어갈 수 없습니다.",
+        ["Claude 구조화된 응답을 받지 못했습니다."]="Claude에서 필요한 형식의 응답을 받지 못했습니다.",
+        ["후속 워크플로우 실행 중"]="후속 작업 실행 중",
+        ["후속 워크플로우 실행 중…"]="후속 작업 실행 중…",
+        ["후속 워크플로우 완료"]="후속 작업 완료",
+        ["후속 워크플로우 미완료"]="후속 작업을 마치지 못했습니다",
+        ["설정한 요청을 같은 Agent 세션에서 실행합니다. Agent 권한 정책이 적용됩니다."]="같은 에이전트 세션에서 해당 에이전트의 권한 설정에 따라 요청을 실행합니다.",
+        ["전체 내용 통합 · 요약 파일 작성 중…"]="내용을 합쳐 요약 파일을 만드는 중…",
+        ["요약 생성 완료 · 파일 저장 중…"]="요약을 마쳐 파일을 저장하는 중…",
+        ["새 버전 사용 가능: "]="새 버전: ",
+        ["업데이트 설치 시작 중…"]="새 버전 설치를 시작하는 중…",
+        ["관리자 인증과 설치를 기다리는 중…"]="관리자 인증이 필요합니다. 인증하면 설치를 계속합니다.",
+        ["Release version is invalid."]="업데이트 버전 번호를 확인할 수 없습니다.",
+        ["Release download URL is invalid."]="업데이트 다운로드 주소를 확인할 수 없습니다.",
+        ["Update repository is not configured in the build."]="이 앱에는 업데이트 저장소가 설정되어 있지 않습니다.",
+        ["The update does not have a valid SHA-256 digest."]="설치 파일의 확인 정보가 없어 업데이트를 중단했습니다.",
+        ["Update is too large."]="설치 파일이 너무 커서 업데이트를 중단했습니다.",
+        ["Update integrity check failed."]="내려받은 설치 파일을 검증하지 못해 업데이트를 중단했습니다.",
+        ["Automatic updates require an installed copy of CatchLessons."]="자동 업데이트를 사용하려면 설치 파일로 CatchLessons를 설치하세요.",
+        ["Automatic updates require CatchLessons to be installed in Applications."]="자동 업데이트를 사용하려면 CatchLessons를 응용 프로그램 폴더에 설치하세요.",
+        ["Could not start the updater."]="업데이트 설치 프로그램을 열지 못했습니다.",
+        ["Could not restart CatchLessons."]="CatchLessons를 다시 열지 못했습니다. 앱을 직접 열어 주세요.",
+        ["Could not save settings before updating."]="설정을 저장하지 못해 업데이트를 중단했습니다.",
+        ["Invalid translation provider."]="연결 탭에서 번역 서비스를 다시 선택하세요.",
+        ["Invalid summary provider."]="요약 탭에서 요약 서비스를 다시 선택하세요.",
+        ["Invalid app language."]="일반 탭에서 앱 언어를 다시 선택하세요.",
+        ["OpenAI transcription socket is not connected."]="OpenAI 음성 인식에 연결되지 않았습니다. 연결 설정에서 API 키를 확인하세요.",
+        ["OpenAI speech recognition connection failed."]="OpenAI 음성 인식에 연결하지 못했습니다. 인터넷과 API 키를 확인하세요.",
+        ["OpenAI returned an empty or invalid summary."]="OpenAI의 요약이 비었거나 읽을 수 없는 형식입니다. 다시 요약해 보세요.",
+        ["OpenAI returned an invalid summary document."]="OpenAI에서 받은 요약을 읽지 못했습니다. 다시 요약해 보세요.",
+        ["OpenAI response size exceeded."]="OpenAI 응답이 너무 커서 처리하지 못했습니다.",
+        ["OpenAI returned an empty or incomplete result."]="OpenAI에서 결과를 모두 받지 못했습니다. 다시 시도하세요.",
+        ["OpenAI generation failed or was incomplete. Original transcript is preserved."]="OpenAI 요청이 끝나지 않았습니다. 원문은 보존했습니다.",
+        ["OpenAI stream ended before completion. Original transcript is preserved."]="결과를 모두 받기 전에 OpenAI 연결이 끊겼습니다. 원문은 보존했습니다.",
+        ["미리보기 · 실제 음성을 처리하고 있지 않습니다"]="미리보기 · 예시 자막을 표시하고 있습니다",
+        ["작은 창으로, 더 선명하게 이해하세요."]="작은 창에서 자막을 보며 내용을 따라가세요.",
+        ["계속 들어보세요. 원문과 번역은 PC에 저장됩니다."]="원문과 번역은 이 컴퓨터에 저장합니다.",
+    };
+    public static string T(string text)=>(Language=="ko"?Korean:English).GetValueOrDefault(text,text);
     public static string Status(string text)
     {
-        if(Language=="ko")return text;
-        if(English.TryGetValue(text,out var exact))return exact;
+        var localized=T(text);
+        if(localized!=text)return localized;
+        var korean=Language=="ko";
         var timeout=System.Text.RegularExpressions.Regex.Match(text,@"^(\w+) 응답 시간 초과 \((\d+)초\)\. 네트워크 또는 Agent 응답 지연입니다\.$");
-        if(timeout.Success)return $"{timeout.Groups[1].Value} timed out after {timeout.Groups[2].Value} seconds. Check the connection or agent response.";
+        if(timeout.Success)return korean
+            ?$"{timeout.Groups[2].Value}초 동안 {timeout.Groups[1].Value}의 응답을 받지 못했습니다. 네트워크와 에이전트 연결을 확인하세요."
+            :$"{timeout.Groups[1].Value} timed out after {timeout.Groups[2].Value} seconds. Check the connection or agent response.";
         var failed=System.Text.RegularExpressions.Regex.Match(text,@"^(\w+) 실행 실패 \((\d+)\)\. (.*)$");
-        if(failed.Success)return $"{failed.Groups[1].Value} failed (exit {failed.Groups[2].Value}). {failed.Groups[3].Value}";
+        if(failed.Success)return korean
+            ?$"{failed.Groups[1].Value} 실행을 마치지 못했습니다 (종료 코드 {failed.Groups[2].Value}). {failed.Groups[3].Value}"
+            :$"{failed.Groups[1].Value} failed (exit {failed.Groups[2].Value}). {failed.Groups[3].Value}";
         var segments=System.Text.RegularExpressions.Regex.Match(text,@"^(\d+)개 구간의 번역이 실패했습니다\. 원문과 처리 상태는 저장했습니다\.$");
-        if(segments.Success)return $"Translation failed for {segments.Groups[1].Value} segments. The source and status were saved.";
+        if(segments.Success)return korean
+            ?$"{segments.Groups[1].Value}개 구간을 번역하지 못했습니다. 원문과 처리 상태는 저장했습니다."
+            :$"Translation failed for {segments.Groups[1].Value} segments. The source and status were saved.";
         var missingCli=System.Text.RegularExpressions.Regex.Match(text,@"^(\w+) CLI를 찾지 못했습니다\. 설치·로그인 또는 실행 파일 경로를 확인하세요\.$");
-        if(missingCli.Success)return $"{missingCli.Groups[1].Value} CLI not found. Check installation, sign-in, or the executable path.";
+        if(missingCli.Success)return korean
+            ?$"{missingCli.Groups[1].Value} CLI를 찾지 못했습니다. 설치 여부와 실행 파일 경로를 확인한 뒤 로그인하세요."
+            :$"{missingCli.Groups[1].Value} CLI not found. Check installation, sign-in, or the executable path.";
+        if(korean)
+        {
+            const string installationError="Update installation failed: ";
+            if(text.StartsWith(installationError,StringComparison.Ordinal))return "업데이트를 설치하지 못했습니다: "+text[installationError.Length..];
+            var apiError=System.Text.RegularExpressions.Regex.Match(text,@"^OpenAI API HTTP (\d+): check API key, model access, quota and connection\.$");
+            if(apiError.Success)return $"OpenAI API 요청을 마치지 못했습니다 (HTTP {apiError.Groups[1].Value}). API 키, 모델 접근 권한, 사용 한도와 연결을 확인하세요.";
+            var apiTimeout=System.Text.RegularExpressions.Regex.Match(text,@"^OpenAI API response timed out \((\d+) seconds\)\.$");
+            if(apiTimeout.Success)return $"{apiTimeout.Groups[1].Value}초 동안 OpenAI API 응답을 받지 못했습니다. 잠시 후 다시 시도하세요.";
+            return text;
+        }
         foreach(var pair in new[]{("로컬 모델 확인 중: ","Checking local model: "),("모델 다운로드 ","Downloading model "),("PC에서 원문 인식 중 · 대기 ","Transcribing · queued: "),("전체 원문 정리 중 · 단계 ","Summarizing transcript · stage "),("중복된 단축키가 있습니다: ","Duplicate shortcut: "),("알 수 없는 단축키 보조키: ","Unknown shortcut modifier: "),("지원하지 않는 단축키: ","Unsupported shortcut: ")})
             if(text.StartsWith(pair.Item1,StringComparison.Ordinal))return pair.Item2+text[pair.Item1.Length..].Replace("개 구간"," segments");
         return text;
     }
-    public static string Key(string text)=>English.FirstOrDefault(pair=>pair.Value==text).Key??text;
+    public static string Key(string text)=>English.ContainsKey(text)||Korean.ContainsKey(text)
+        ?text
+        :English.FirstOrDefault(pair=>pair.Value==text).Key??Korean.FirstOrDefault(pair=>pair.Value==text).Key??text;
     public static string LanguageLabel(string code,string name)
     {
         if(Language=="ko")return name;

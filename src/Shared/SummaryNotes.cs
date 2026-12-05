@@ -8,7 +8,8 @@ public sealed record SummaryCategory(string Id, string Name, string Prompt) : Sy
     private string name=Name,prompt=Prompt;
     public string Name { get=>name; set{if(name==value)return;name=value;PropertyChanged?.Invoke(this,new(nameof(Name)));} }
     public string Prompt { get=>prompt; set{if(prompt==value)return;prompt=value;PropertyChanged?.Invoke(this,new(nameof(Prompt)));} }
-    public string DisplayName=>UiText.T(Name);
+    public string DisplayName => Id == SummaryNotes.None.Id || SummaryNotes.Categories.Any(category => category.Id == Id && category.Name == Name)
+        ? UiText.T(Name) : Name;
     public event System.ComponentModel.PropertyChangedEventHandler? PropertyChanged;
     // Keep selector identity stable while editable fields change.
     public bool Equals(SummaryCategory? other) => other != null && Id == other.Id;

@@ -511,7 +511,7 @@ public partial class MainWindow : Window
         StartButton.IsEnabled = true;
         using var cancel = new CancellationTokenSource();
         summaryCancellation = cancel;
-        ShowProcessing(UiText.T("전체 원문 요약 중"), category.Name + " · " + (settings.ApiSummary ? "OpenAI API" : settings.AgentProvider=="claude" ? "Claude" : "Codex"), true, true);
+        ShowProcessing(UiText.T("전체 원문 요약 중"), category.DisplayName + " · " + (settings.ApiSummary ? "OpenAI API" : settings.AgentProvider=="claude" ? "Claude" : "Codex"), true, true);
         try
         {
             using var api = settings.ApiSummary ? new OpenAiTranslator(settings) : null;

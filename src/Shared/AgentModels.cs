@@ -3,7 +3,12 @@ using System.Text.Json;
 
 namespace CatchLessons;
 public sealed record AgentModel(string Id,string[] Efforts){public override string ToString()=>Id;}
-public sealed record AgentEffort(string Id,string Label){public override string ToString()=>Label;}
+public sealed record AgentEffort(string Id,string Label)
+{
+    [System.Text.Json.Serialization.JsonIgnore]
+    public string DisplayLabel=>UiText.T(Label);
+    public override string ToString()=>Label;
+}
 public static class AgentModels
 {
     private static string Home=>Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);

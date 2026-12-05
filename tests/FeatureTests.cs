@@ -54,7 +54,13 @@ internal static class FeatureTests
         UiText.Language="en";Check(UiText.T("설정")=="Settings"&&Languages.Source("auto").Label=="Auto-detect","English UI and language labels");
         var userInput=new System.Windows.Controls.TextBox{Text="설정"};WpfLocalizer.Apply(userInput);Check(userInput.Text=="설정","UI localization does not change user-entered text");
         var previewText=new System.Windows.Controls.TextBlock{Name="PartialText",Text="설정"};WpfLocalizer.Apply(previewText);Check(previewText.Text=="설정","UI localization preserves transcript text");
-        UiText.Language="ko";Check(UiText.T("설정")=="설정"&&Languages.Source("auto").Label=="언어 자동 감지","Korean UI and language labels");UiText.Language="en";
+        UiText.Language="ko";Check(UiText.T("설정")=="설정"&&Languages.Source("auto").Label=="언어 자동 감지","Korean UI and language labels");
+        var providerLabel=UiText.T("번역 Provider");
+        const string incompleteTranslation="3개 구간의 번역이 실패했습니다. 원문과 처리 상태는 저장했습니다.";
+        Check(providerLabel=="번역 서비스"&&UiText.Status(incompleteTranslation)=="3개 구간을 번역하지 못했습니다. 원문과 처리 상태는 저장했습니다.","Korean copy preserves the dynamically reported segment count");
+        Check(SummaryNotes.Resolve("lecture").DisplayName=="교육·강의"&&new SummaryCategory("custom-test","교육/강의 요약 정리","Example").DisplayName=="교육/강의 요약 정리","Only default summary category names are localized");
+        UiText.Language="en";
+        Check(UiText.T(UiText.Key(providerLabel))=="Translation provider"&&UiText.Status(incompleteTranslation)=="Translation failed for 3 segments. The source and status were saved.","Korean labels round-trip on language change, preserving the English copy");
         settings.UiLanguage="ko";Check(JsonSerializer.Deserialize<Settings>(JsonSerializer.Serialize(settings))!.UiLanguage=="ko","App language persists independently from translation language");settings.UiLanguage="en";
         Check(!ShortcutKeys.Actions.Any(a=>a.Id is "history" or "detach"),"Removed features no longer register shortcuts");
         var saveGate=new SettingsSaveGate();

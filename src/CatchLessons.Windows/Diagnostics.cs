@@ -71,7 +71,7 @@ public static class Diagnostics
             await Application.Current.Dispatcher.InvokeAsync(()=>{},System.Windows.Threading.DispatcherPriority.ContextIdle);
             window.ShowAgentWarnings(["Claude"]);content.UpdateLayout();var koBitmap=new RenderTargetBitmap(920,460,96,96,PixelFormats.Pbgra32);koBitmap.Render(content);var koEncoder=new PngBitmapEncoder();koEncoder.Frames.Add(BitmapFrame.Create(koBitmap));using(var output=File.Create("artifacts/agent-connection-warning-ko.png"))koEncoder.Save(output);
             if(!window.AgentWarningText.Text.Contains("설정"))throw new Exception("Korean connection warning missing");
-            if((window.SourcePicker.SelectedItem as LanguageOption)?.Label!="언어 자동 감지"||(window.TargetPicker.SelectedItem as LanguageOption)?.Label!="한국어 (ko)"||(window.SummaryPicker.SelectedItem as SummaryCategory)?.DisplayName!="교육/강의 요약 정리")throw new Exception("Korean picker labels did not update");
+            if((window.SourcePicker.SelectedItem as LanguageOption)?.Label!="언어 자동 감지"||(window.TargetPicker.SelectedItem as LanguageOption)?.Label!="한국어 (ko)"||(window.SummaryPicker.SelectedItem as SummaryCategory)?.DisplayName!="교육·강의")throw new Exception("Korean picker labels did not update");
             window.Close();return "{\"passed\":true,\"simulatedAgentFailure\":true,\"liveUiActions\":0}";
         }
         if(mode=="--settings-language-render")

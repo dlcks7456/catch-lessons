@@ -1,5 +1,7 @@
 using System.Text.Json;
 using System.Windows;
+using System.Windows.Automation.Peers;
+using System.Windows.Automation.Provider;
 using System.Windows.Controls;
 using System.Windows.Media;
 using System.Windows.Media.Imaging;
@@ -34,6 +36,36 @@ internal static class RedesignTests
         var checkedTrigger=fastToggle.Template.Triggers.OfType<Trigger>().First(t=>t.Property==System.Windows.Controls.Primitives.ToggleButton.IsCheckedProperty);
         Check(trackBorder.BorderThickness==new Thickness(0)&&checkedTrigger.EnterActions.Count>0&&checkedTrigger.ExitActions.Count>0&&fastToggle.Template.Triggers.OfType<Trigger>().Any(t=>t.Property==UIElement.IsKeyboardFocusedProperty),"Switch has no focus border, retains keyboard cue and animates both states");
         fastToggle.IsChecked=true;fastToggle.IsChecked=false;Check(trackBorder.BorderThickness==new Thickness(0),"Toggling does not introduce a focus border");
+        var pathSettings = new SettingsWindow(new Settings { CodexPath = @"C:\Tools\codex.exe", ClaudePath = @"C:\Tools\claude.exe" });
+        var pathTabs = ((Grid)((Border)pathSettings.Content).Child).Children.OfType<TabControl>().Single();
+        var connection = (StackPanel)((ScrollViewer)((TabItem)pathTabs.Items[1]).Content).Content;
+        var agentOptions = connection.Children.OfType<StackPanel>().Single(panel => panel.Name == "AgentOptions");
+        var agentPicker = agentOptions.Children.OfType<Grid>().Single().Children.OfType<ComboBox>().Single();
+        var pathRows = agentOptions.Children.OfType<StackPanel>().SelectMany(panel => panel.Children.OfType<Grid>())
+            .Where(row => row.Children.OfType<TextBox>().Any()).ToArray();
+        foreach (var (provider, filename, title) in new[]
+        {
+            ("chatgpt", "codex.exe", "Codex 실행 경로"), ("claude", "claude.exe", "Claude 실행 경로")
+        })
+        {
+            agentPicker.SelectedValue = provider;
+            var row = pathRows.Single(candidate => ((StackPanel)candidate.Parent).Visibility == Visibility.Visible);
+            var pathInput = (TextBox)row.Children[0];
+            var browse = (Button)row.Children[1];
+            var pathPeer = new TextBoxAutomationPeer(pathInput);
+            var browsePeer = new ButtonAutomationPeer(browse);
+            var value = (IValueProvider)pathPeer.GetPattern(PatternInterface.Value)!;
+            Check(value.Value == $@"C:\Tools\{filename}" && !value.IsReadOnly && pathPeer.GetName() == UiText.T(title), "The selected executable's saved path is editable and named");
+            Check(Grid.GetColumn(browse) == 1 && pathInput.IsTabStop && browse.IsTabStop
+                && browsePeer.GetName() == UiText.T("실행 파일 선택") && browsePeer.GetPattern(PatternInterface.Invoke) is IInvokeProvider,
+                "The executable browse button follows the input and supports keyboard focus and invocation");
+            value.SetValue($@"C:\My Tools\{filename}");
+            Check(pathInput.Text == $@"C:\My Tools\{filename}", "An executable path with spaces can be entered");
+        }
+        agentPicker.SelectedValue = "chatgpt";
+        Check(pathRows.Where(row => ((StackPanel)row.Parent).Visibility == Visibility.Visible)
+            .SelectMany(row => row.Children.OfType<TextBox>()).Single().Text == @"C:\My Tools\codex.exe", "Editing the other provider keeps the entered executable path");
+        pathSettings.Close();
         var folder = Path.Combine(Environment.CurrentDirectory, "artifacts", "redesign-tests"); Directory.CreateDirectory(folder);
         using (var store = new SessionStore(folder, "ja"))
         {

@@ -6,6 +6,7 @@
 AppId={{C39D01BF-F322-45D5-93AB-4402D96C828A}
 AppName={#MyAppName}
 AppVersion={#MyAppVersion}
+VersionInfoVersion={#MyAppVersion}
 AppPublisher=CatchLessons
 DefaultDirName={localappdata}\Programs\CatchLessons
 DefaultGroupName=CatchLessons
@@ -27,19 +28,21 @@ Name: "english"; MessagesFile: "compiler:Default.isl"
 Name: "korean"; MessagesFile: "compiler:Languages\Korean.isl"
 [CustomMessages]
 english.WhisperTask=Install local Whisper and voice activity models (about 548 MiB)
-korean.WhisperTask=로컬 Whisper 및 음성 감지 모델 설치 (약 548 MiB)
+korean.WhisperTask=로컬 Whisper 및 말소리 감지 모델 설치 (약 548 MiB)
 english.AgentTitle=Agent prerequisites
-korean.AgentTitle=Agent 설치 확인
+korean.AgentTitle=에이전트 설치 확인
 english.AgentSubtitle=Install and sign in to at least the agent you intend to use.
-korean.AgentSubtitle=사용할 Agent를 설치하고 로그인해야 합니다.
+korean.AgentSubtitle=사용할 에이전트의 CLI를 설치하고 로그인하세요.
 english.Found=Executable found; sign-in is still required.
-korean.Found=실행 파일이 확인되었습니다. 로그인 여부는 별도로 확인하세요.
+korean.Found=실행 파일을 찾았습니다. CLI에 로그인했는지 확인하세요.
 english.Missing=Not detected. Install the CLI and sign in before using it.
-korean.Missing=감지되지 않았습니다. CLI를 설치하고 로그인하세요.
+korean.Missing=실행 파일을 찾지 못했습니다. CLI를 설치하고 로그인하세요.
 english.AgentHelp=Codex: developers.openai.com/codex/cli  |  Claude: code.claude.com/docs/en/setup
 korean.AgentHelp=Codex: developers.openai.com/codex/cli  |  Claude: code.claude.com/docs/en/setup
 english.ApiOnly=Without local Whisper, select OpenAI API and enter an API key in the app. Audio will be sent to OpenAI.
-korean.ApiOnly=로컬 Whisper를 설치하지 않으면 앱에서 OpenAI API와 API 키를 설정해야 합니다. 음성은 OpenAI에 전송됩니다.
+korean.ApiOnly=로컬 Whisper를 설치하지 않으면 앱에서 음성 인식 엔진으로 OpenAI API를 선택하고 API 키를 입력하세요. 음성 인식을 위해 녹음한 음성을 OpenAI로 보냅니다.
+english.Launch=Launch CatchLessons
+korean.Launch=CatchLessons 실행
 [Tasks]
 Name: "whisper"; Description: "{cm:WhisperTask}"; Flags: checkedonce
 [Files]
@@ -52,7 +55,7 @@ Name: "{group}\CatchLessons"; Filename: "{app}\CatchLessons.exe"; WorkingDir: "{
 Type: files; Name: "{app}\whisper-disabled.flag"
 Type: files; Name: "{app}\install-language.txt"
 [Run]
-Filename: "{app}\CatchLessons.exe"; Description: "Launch CatchLessons"; Flags: nowait postinstall skipifsilent
+Filename: "{app}\CatchLessons.exe"; Description: "{cm:Launch}"; Flags: nowait postinstall skipifsilent
 Filename: "{app}\CatchLessons.exe"; Flags: nowait skipifnotsilent; Check: IsAutomaticUpdate
 [Code]
 function IsAutomaticUpdate: Boolean;

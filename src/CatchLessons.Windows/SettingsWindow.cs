@@ -87,11 +87,11 @@ public sealed class SettingsWindow : Window
         var updateStatus=new TextBlock{Text=UpdateService.RepositoryConfigured?"":UiText.T("업데이트 저장소가 설정되지 않았습니다."),TextWrapping=TextWrapping.Wrap,Margin=new Thickness(0,4,0,8)};general.Children.Add(updateStatus);
         var updateCheck=new Button{Content=UiText.T("업데이트 확인"),IsEnabled=UpdateService.RepositoryConfigured};var updateDownload=new Button{Content=UiText.T("업데이트"),Visibility=Visibility.Collapsed};general.Children.Add(updateCheck);general.Children.Add(updateDownload);
         UpdateResult? update=null;Func<bool> saveBeforeUpdate=()=>false;var updateLife=new CancellationTokenSource();var updateProgress=new ProgressBar{Minimum=0,Maximum=100,Height=4,Visibility=Visibility.Collapsed};general.Children.Add(updateProgress);
-        updateCheck.Click+=async(_,_)=>{updateCheck.IsEnabled=false;updateDownload.Visibility=Visibility.Collapsed;try{updateStatus.Text=UiText.T("업데이트 확인 중…");update=await UpdateService.CheckAsync(false,updateLife.Token);updateStatus.Text=update.Newer?(update.Download==null?UiText.T("새 버전이 있지만 설치 파일을 찾지 못했습니다."):UiText.T("새 버전 사용 가능: ")+update.Version):UiText.T("최신 버전입니다.");updateDownload.Visibility=update.Newer&&update.Download!=null?Visibility.Visible:Visibility.Collapsed;}catch(OperationCanceledException){}catch(Exception ex){updateStatus.Text=UiText.T("업데이트 확인 실패: ")+ex.Message;}finally{updateCheck.IsEnabled=UpdateService.RepositoryConfigured;}};
-        updateDownload.Click+=async(_,_)=>{updateCheck.IsEnabled=false;updateDownload.IsEnabled=false;updateProgress.Visibility=Visibility.Visible;updateProgress.IsIndeterminate=true;try{UpdateService.WindowsInstallLocation();updateStatus.Text=UiText.T("업데이트 준비 중…");var progress=new Progress<int?>(n=>{updateProgress.IsIndeterminate=!n.HasValue;if(n.HasValue)updateProgress.Value=n.Value;updateStatus.Text=UiText.T("업데이트 준비 중…")+(n.HasValue?" "+n+"%":"");});var path=await UpdateService.DownloadAsync(update!,progress,updateLife.Token);updateProgress.IsIndeterminate=true;updateStatus.Text=UiText.T("업데이트 설치 시작 중…");if(!saveBeforeUpdate())throw new IOException("Could not save settings before updating.");UpdateService.StartWindowsInstaller(path);UpdateStarted=true;Close();}catch(OperationCanceledException){}catch(Exception ex){updateProgress.Visibility=Visibility.Collapsed;updateStatus.Text=UiText.T("업데이트 실패: ")+ex.Message;updateCheck.IsEnabled=true;updateDownload.IsEnabled=true;}};
+        updateCheck.Click+=async(_,_)=>{updateCheck.IsEnabled=false;updateDownload.Visibility=Visibility.Collapsed;try{updateStatus.Text=UiText.T("업데이트 확인 중…");update=await UpdateService.CheckAsync(false,updateLife.Token);updateStatus.Text=update.Newer?(update.Download==null?UiText.T("새 버전이 있지만 설치 파일을 찾지 못했습니다."):UiText.T("새 버전 사용 가능: ")+update.Version):UiText.T("최신 버전입니다.");updateDownload.Visibility=update.Newer&&update.Download!=null?Visibility.Visible:Visibility.Collapsed;}catch(OperationCanceledException){}catch(Exception ex){updateStatus.Text=UiText.T("업데이트 확인 실패: ")+UiText.Status(ex.Message);}finally{updateCheck.IsEnabled=UpdateService.RepositoryConfigured;}};
+        updateDownload.Click+=async(_,_)=>{updateCheck.IsEnabled=false;updateDownload.IsEnabled=false;updateProgress.Visibility=Visibility.Visible;updateProgress.IsIndeterminate=true;try{UpdateService.WindowsInstallLocation();updateStatus.Text=UiText.T("업데이트 준비 중…");var progress=new Progress<int?>(n=>{updateProgress.IsIndeterminate=!n.HasValue;if(n.HasValue)updateProgress.Value=n.Value;updateStatus.Text=UiText.T("업데이트 준비 중…")+(n.HasValue?" "+n+"%":"");});var path=await UpdateService.DownloadAsync(update!,progress,updateLife.Token);updateProgress.IsIndeterminate=true;updateStatus.Text=UiText.T("업데이트 설치 시작 중…");if(!saveBeforeUpdate())throw new IOException("Could not save settings before updating.");UpdateService.StartWindowsInstaller(path);UpdateStarted=true;Close();}catch(OperationCanceledException){}catch(Exception ex){updateProgress.Visibility=Visibility.Collapsed;updateStatus.Text=UiText.T("업데이트 실패: ")+UiText.Status(ex.Message);updateCheck.IsEnabled=true;updateDownload.IsEnabled=true;}};
         var connection = Page(UiText.T("연결"));
         Label(connection,"번역 Provider");
-        var translationProvider=Choice(connection,new[]{new{Id="agent",Name="Agent"},new{Id="openai",Name="OpenAI API"}},"Name","Id",current.TranslationProvider);
+        var translationProvider=Choice(connection,new[]{new{Id="agent",Name=UiText.T("Agent")},new{Id="openai",Name="OpenAI API"}},"Name","Id",current.TranslationProvider);
         translationProvider.Name="TranslationProvider";
         string apiKey="";bool keyLoaded=true,apiDialogOpen=false,revertingApi=false,showAgentConfiguration=false;Func<bool>? apiKeySaved=null;
         try{apiKey=current.GetKey();}catch{keyLoaded=false;}
@@ -154,7 +154,7 @@ public sealed class SettingsWindow : Window
             Label(panel,UiText.T("모델 · 다음 녹음부터 적용"));
             var model=Choice(panel,AgentModels.Read(provider),"Id","Id",provider=="claude"?current.ClaudeModel:current.CodexModel);modelInputs[provider]=model;
             Label(panel,UiText.T("Effort · 낮을수록 속도 우선"));
-            var effort=Choice(panel,AgentModels.Efforts(provider,model.SelectedValue as string??""),"Label","Id",provider=="claude"?current.ClaudeEffort:current.CodexEffort);effortInputs[provider]=effort;
+            var effort=Choice(panel,AgentModels.Efforts(provider,model.SelectedValue as string??""),nameof(AgentEffort.DisplayLabel),"Id",provider=="claude"?current.ClaudeEffort:current.CodexEffort);effortInputs[provider]=effort;
             if(provider=="chatgpt"){fastMode=Switch(panel,UiText.T("Fast 모드"),current.CodexFastMode);fastMode.Checked+=(_,_)=>optionsChanged?.Invoke();fastMode.Unchecked+=(_,_)=>optionsChanged?.Invoke();}
             model.SelectionChanged+=(_,_)=>{var selected=effort.SelectedValue as string;effort.ItemsSource=AgentModels.Efforts(provider,model.SelectedValue as string??"");effort.SelectedValue=selected??"low";if(effort.SelectedIndex<0)effort.SelectedIndex=0;optionsChanged?.Invoke();};
             effort.SelectionChanged+=(_,_)=>optionsChanged?.Invoke();
@@ -188,10 +188,27 @@ public sealed class SettingsWindow : Window
         TextBox ExecutablePath(Panel panel,string title,string path,string provider)
         {
             Label(panel,title);
-            var input=new TextBox{Text=string.IsNullOrWhiteSpace(path)?CodexTranslator.DetectPath(provider):path,IsReadOnly=true,Cursor=Cursors.Hand,ToolTip=UiText.T("클릭하여 실행 파일 선택")};
-            void Browse(){var dialog=new OpenFileDialog{Title=title,Filter=UiText.T("CLI 실행 파일|*.exe;*.js|모든 파일|*.*"),CheckFileExists=true};if(dialog.ShowDialog(this)==true)input.Text=dialog.FileName;}
-            input.PreviewMouseLeftButtonDown+=(_,e)=>{e.Handled=true;Browse();};input.PreviewKeyDown+=(_,e)=>{if(e.Key is Key.Enter or Key.Space){e.Handled=true;Browse();}};
-            panel.Children.Add(input);return input;
+            var input = new TextBox
+            {
+                Text = string.IsNullOrWhiteSpace(path) ? CodexTranslator.DetectPath(provider) : path,
+                Margin = new Thickness(0, 0, 8, 0)
+            };
+            System.Windows.Automation.AutomationProperties.SetName(input, title);
+            var chooseFile = IconButton("folder", UiText.T("실행 파일 선택"));
+            chooseFile.Margin = new Thickness(0);
+            chooseFile.Click += (_, _) =>
+            {
+                var dialog = new OpenFileDialog { Title = title, Filter = UiText.T("CLI 실행 파일|*.exe;*.js|모든 파일|*.*"), CheckFileExists = true };
+                if (dialog.ShowDialog(this) == true) input.Text = dialog.FileName;
+            };
+            var row = new Grid { Margin = new Thickness(0, 5, 0, 16) };
+            row.ColumnDefinitions.Add(new());
+            row.ColumnDefinitions.Add(new() { Width = GridLength.Auto });
+            row.Children.Add(input);
+            Grid.SetColumn(chooseFile, 1);
+            row.Children.Add(chooseFile);
+            panel.Children.Add(row);
+            return input;
         }
         agentPanel.Children.Add(codexPathPanel);agentPanel.Children.Add(claudePathPanel);
         var codex=ExecutablePath(codexPathPanel,UiText.T("Codex 실행 경로"),current.CodexPath,"chatgpt");
@@ -212,8 +229,9 @@ public sealed class SettingsWindow : Window
             agentCheck?.Cancel(); using var check=new CancellationTokenSource(); agentCheck=check; VerifiedAgentKey=null;
             var candidate = new Settings {AgentProvider=agentPicker.SelectedValue as string??"chatgpt",CodexPath=codex.Text.Trim(),ClaudePath=claude.Text.Trim()};
             ReadAgentOptions(candidate);
+            var effortLabel = (effortInputs[candidate.AgentProvider].SelectedItem as AgentEffort)?.DisplayLabel ?? candidate.AgentEffort;
             agentStatus.Text=UiText.T("실제 Agent 응답 확인 중…");
-            try { await CodexTranslator.CheckConnectionAsync(candidate,check.Token); if(agentCheck==check){agentStatus.Text=(candidate.AgentProvider=="claude"?"Claude":"ChatGPT")+" "+UiText.T("연결됨")+" · "+candidate.AgentModel+" / "+candidate.AgentEffort;VerifiedAgentKey=candidate.AgentKey;} }
+            try { await CodexTranslator.CheckConnectionAsync(candidate,check.Token); if(agentCheck==check){agentStatus.Text=(candidate.AgentProvider=="claude"?"Claude":"ChatGPT")+" "+UiText.T("연결됨")+" · "+candidate.AgentModel+" / "+effortLabel;VerifiedAgentKey=candidate.AgentKey;} }
             catch(Exception ex){if(agentCheck==check)agentStatus.Text=check.IsCancellationRequested?UiText.T("연결 확인 취소"):UiText.Status(ex.Message);}
             finally {if(agentCheck==check)agentCheck=null;}
         }
@@ -253,7 +271,7 @@ public sealed class SettingsWindow : Window
                 catch (OperationCanceledException) { }
                 testResult.Text = peak > .001 ? UiText.T("오디오가 정상적으로 들어오고 있습니다.") : UiText.T("소리가 감지되지 않았습니다. 재생 장치를 확인하세요.");
             }
-            catch (Exception ex) { testResult.Text = ex.Message; }
+            catch (Exception ex) { testResult.Text = UiText.Status(ex.Message); }
             finally { audioTest = null; test.IsEnabled = true; }
         };
         Label(recordingPage, UiText.T("자막 확정 속도"), UiText.T("문맥을 더 기다리면 자연스러워질 수 있지만 표시도 늦어집니다."));
@@ -281,7 +299,7 @@ public sealed class SettingsWindow : Window
                 Process.Start(new ProcessStartInfo(path) { UseShellExecute = true });
                 folderNotice.Text = "";
             }
-            catch (Exception ex) { folderNotice.Text = ex.Message; }
+            catch (Exception ex) { folderNotice.Text = UiText.Status(ex.Message); }
         };
         browse.Click += (_, _) => { var dialog = new OpenFolderDialog { Title = UiText.T("자막 저장 폴더") }; if (dialog.ShowDialog(this) == true) folder.Text = dialog.FolderName; };
         var recording = new CheckBox { Content = UiText.T("원음도 WAV 파일로 저장"), IsChecked = current.RecordAudio }; recordingPage.Children.Add(recording);
