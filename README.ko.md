@@ -32,13 +32,13 @@ API 음성 인식은 자동·고정 언어 모두 `gpt-live-transcribe`와 low �
 
 ## 📦 다운로드 및 설치
 
-CatchLessons **1.4.2**는 실시간 자막 초안을 읽기 쉽게 표시하고, OpenAI API 번역 미리보기를 발화 중 구절 단위로 갱신합니다. Windows 앱의 조작부도 개선했습니다. 기존 앱에서 **설정 → 업데이트 확인 → 업데이트**로 설치할 수 있습니다. 설치 파일 체크섬은 [릴리스 첨부 파일](https://github.com/dlcks7456/catch-lessons/releases/tag/v1.4.2)에서 확인할 수 있습니다.
+CatchLessons **1.4.3**에서는 **설정 → 연결**에서 Codex·Claude 실행 파일 경로를 직접 입력하거나 폴더 버튼으로 파일을 선택할 수 있습니다. 설정, 상태, 오류 안내의 한국어 문구도 다듬었습니다. 기존 앱에서 **설정 → 업데이트 확인 → 업데이트**로 설치할 수 있습니다. 설치 파일 체크섬은 [릴리스 첨부 파일](https://github.com/dlcks7456/catch-lessons/releases/tag/v1.4.3)에서 확인할 수 있습니다.
 
 | 플랫폼 | 설치 파일 | 상태 |
 | --- | --- | --- |
-| Windows x64 | [설치 파일 다운로드 (.exe)](https://github.com/dlcks7456/catch-lessons/releases/download/v1.4.2/CatchLessons-Windows-x64-1.4.2.exe) | 설치 마법사 제공, Windows 설정에서 제거 가능 |
-| macOS 14+ · Apple Silicon | [설치 파일 다운로드 (.pkg)](https://github.com/dlcks7456/catch-lessons/releases/download/v1.4.2/CatchLessons-macOS-arm64-1.4.2.pkg) | 시험판, 실기기 설치 미검증 |
-| macOS 14+ · Intel | [설치 파일 다운로드 (.pkg)](https://github.com/dlcks7456/catch-lessons/releases/download/v1.4.2/CatchLessons-macOS-x64-1.4.2.pkg) | 시험판, 실기기 설치 미검증 |
+| Windows x64 | [설치 파일 다운로드 (.exe)](https://github.com/dlcks7456/catch-lessons/releases/download/v1.4.3/CatchLessons-Windows-x64-1.4.3.exe) | 설치 마법사 제공, Windows 설정에서 제거 가능 |
+| macOS 14+ · Apple Silicon | [설치 파일 다운로드 (.pkg)](https://github.com/dlcks7456/catch-lessons/releases/download/v1.4.3/CatchLessons-macOS-arm64-1.4.3.pkg) | 시험판, 실기기 설치 미검증 |
+| macOS 14+ · Intel | [설치 파일 다운로드 (.pkg)](https://github.com/dlcks7456/catch-lessons/releases/download/v1.4.3/CatchLessons-macOS-x64-1.4.3.pkg) | 시험판, 실기기 설치 미검증 |
 
 다운로드한 설치 파일을 실행하고 안내에 따라 설치하세요. Agent 기능에는 Codex CLI 또는 Claude Code의 별도 설치 및 로그인이 필요합니다. Windows에서는 **설정 → 앱 → 설치된 앱 → CatchLessons → 제거**로 삭제할 수 있으며 녹음과 설정은 유지됩니다.
 

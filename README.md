@@ -32,13 +32,13 @@ After stopping, the captions remain visible and can be summarized again until a 
 
 ## 📦 Download and install
 
-CatchLessons **1.4.2** keeps live caption drafts readable, lets OpenAI API translation previews advance clause by clause during speech, and refines Windows controls. Existing installations can use **Settings → Check for updates → Update**. Installer checksums are available in the [release assets](https://github.com/dlcks7456/catch-lessons/releases/tag/v1.4.2).
+CatchLessons **1.4.3** lets you type or paste Codex and Claude executable paths in **Settings → Connection**, or use the folder button to select a file. It also improves Korean settings, status, and error messages. Existing installations can use **Settings → Check for updates → Update**. Installer checksums are available in the [release assets](https://github.com/dlcks7456/catch-lessons/releases/tag/v1.4.3).
 
 | Platform | Installer | Status |
 | --- | --- | --- |
-| Windows x64 | [Download .exe](https://github.com/dlcks7456/catch-lessons/releases/download/v1.4.2/CatchLessons-Windows-x64-1.4.2.exe) | Installation wizard; uninstall via Windows Settings |
-| macOS 14+ · Apple Silicon | [Download .pkg](https://github.com/dlcks7456/catch-lessons/releases/download/v1.4.2/CatchLessons-macOS-arm64-1.4.2.pkg) | Experimental; real-device installation untested |
-| macOS 14+ · Intel | [Download .pkg](https://github.com/dlcks7456/catch-lessons/releases/download/v1.4.2/CatchLessons-macOS-x64-1.4.2.pkg) | Experimental; real-device installation untested |
+| Windows x64 | [Download .exe](https://github.com/dlcks7456/catch-lessons/releases/download/v1.4.3/CatchLessons-Windows-x64-1.4.3.exe) | Installation wizard; uninstall via Windows Settings |
+| macOS 14+ · Apple Silicon | [Download .pkg](https://github.com/dlcks7456/catch-lessons/releases/download/v1.4.3/CatchLessons-macOS-arm64-1.4.3.pkg) | Experimental; real-device installation untested |
+| macOS 14+ · Intel | [Download .pkg](https://github.com/dlcks7456/catch-lessons/releases/download/v1.4.3/CatchLessons-macOS-x64-1.4.3.pkg) | Experimental; real-device installation untested |
 
 Open the downloaded installer and follow its instructions. Agent features require Codex CLI or Claude Code to be installed and signed in separately. On Windows, uninstall via **Settings → Apps → Installed apps → CatchLessons**; recordings and settings are retained.
 
